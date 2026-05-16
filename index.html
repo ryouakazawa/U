@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For You</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Georgia", serif;
+    }
+
+    body {
+      background: black;
+      color: white;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 700px;
+      text-align: center;
+    }
+
+    .password-box,
+    .loading-screen,
+    .letter-container {
+      display: none;
+    }
+
+    .active {
+      display: block;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      font-size: 2rem;
+      letter-spacing: 1px;
+    }
+
+    .hint {
+      margin-bottom: 15px;
+      color: #d4d4d4;
+      font-size: 0.95rem;
+      font-style: italic;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #444;
+      background: #111;
+      color: white;
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+      margin-bottom: 15px;
+    }
+
+    button {
+      padding: 12px 28px;
+      border: none;
+      border-radius: 10px;
+      background: #f5e6c8;
+      color: black;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    .error {
+      color: #ff7070;
+      margin-top: 10px;
+      height: 20px;
+    }
+
+    .loader {
+      width: 80px;
+      height: 80px;
+      border: 8px solid #333;
+      border-top: 8px solid #f5e6c8;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: auto;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .loading-text {
+      margin-top: 20px;
+      font-size: 1.1rem;
+      letter-spacing: 2px;
+      color: #f5e6c8;
+    }
+
+    .heart-rain {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .heart {
+      position: absolute;
+      top: -10vh;
+      color: #ffd84d;
+      animation: fall linear infinite;
+      opacity: 0.85;
+      user-select: none;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(120vh);
+      }
+    }
+
+    .letter-container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: #f5e6c8;
+      color: #2a2a2a;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 0 30px rgba(255,255,255,0.08);
+      text-align: left;
+      line-height: 1.8;
+    }
+
+    .letter-title {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 2rem;
+    }
+
+    #typedText {
+      white-space: pre-wrap;
+      font-size: 1.1rem;
+    }
+
+    .cursor {
+      display: inline-block;
+      animation: blink 0.8s infinite;
+    }
+
+    @keyframes blink {
+      50% {
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .letter-container {
+        padding: 25px;
+      }
+
+      h1 {
+        font-size: 1.6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="heart-rain" id="heartRain"></div>
+
+  <div class="container" style="position: relative; z-index: 2;">
+
+    <!-- PASSWORD SCREEN -->
+    <div class="password-box active" id="passwordBox">
+      <h1>Enter Password</h1>
+
+      <!-- CHANGE YOUR HINT HERE -->
+      <div class="hint">Hint: 💖 The only woman I love and the only woman I want. 💖</div>
+
+      <input type="password" id="passwordInput" placeholder="Enter password..." />
+
+      <button onclick="checkPassword()">Unlock</button>
+
+      <div class="error" id="errorMessage"></div>
+    </div>
+
+    <!-- LOADING SCREEN -->
+    <div class="loading-screen" id="loadingScreen">
+      <div class="loader"></div>
+      <div class="loading-text">Opening Letter...</div>
+    </div>
+
+    <!-- LETTER -->
+    <div class="letter-container" id="letterContainer">
+      <div style="text-align:center; margin-bottom: 20px;">
+        <!-- PLACE u.gif IN THE SAME FOLDER AS index.html -->
+        <img src="u.gif" alt="gif" style="max-width: 180px; width: 100%; border-radius: 16px; margin-bottom: 20px;" />
+      </div>
+
+      <div class="letter-title">U is for UNDYING. Like my love for you 😉</div>
+      <div id="typedText"></div><span class="cursor">|</span>
+    </div>
+
+  </div>
+
+  <script>
+    // =====================================
+    // CHANGE YOUR PASSWORD HERE
+    // =====================================
+    const correctPassword = "Czin";
+
+    // =====================================
+    // CHANGE YOUR YOUTUBE LINK HERE
+    // =====================================
+    const youtubeLink = "https://www.youtube.com/watch?v=yKNxeF4KMsY&list=RDyKNxeF4KMsY&start_radio=1";
+
+    // =====================================
+    // CHANGE YOUR LETTER HERE
+    // =====================================
+    const letter = `
+Hello Czin,
+
+I wanted to make something that felt personal.
+Something quiet.
+Something that would feel like opening a small piece of my heart.
+
+If you're reading this now, then it means you found the right password. 
+
+Thank you for every moment.
+For every memory.
+For every version of yourself you've shared with me.
+
+And if there's one thing I hope you never forget,
+it's that you are deeply appreciated,
+more than words will probably ever fully explain.
+
+I would like to reassure you since perhaps the reassuring I did yesterday may be lacking.
+You're the only one I want. I am not interested in anybody else.
+I want you to know that in my heart, there's no room for other women.
+As big as my heart is, you're the only one I want occupying it.
+
+Love,
+Mac
+    `;
+
+    function checkPassword() {
+      const input = document.getElementById("passwordInput").value;
+      const error = document.getElementById("errorMessage");
+
+      if (input === correctPassword) {
+        document.getElementById("passwordBox").classList.remove("active");
+        document.getElementById("loadingScreen").classList.add("active");
+
+        setTimeout(() => {
+          document.getElementById("loadingScreen").classList.remove("active");
+          document.getElementById("letterContainer").classList.add("active");
+
+          typeLetter();
+        }, 3000);
+      } else {
+        error.textContent = "Incorrect password.";
+      }
+    }
+
+    let index = 0;
+
+    function typeLetter() {
+      const typedText = document.getElementById("typedText");
+
+      const interval = setInterval(() => {
+        typedText.textContent += letter.charAt(index);
+        index++;
+
+        // AUTO SCROLL WHILE TYPING
+        const container = document.getElementById("letterContainer");
+        container.scrollTop = container.scrollHeight;
+
+        if (index >= letter.length) {
+          clearInterval(interval);
+
+          // OPEN YOUTUBE LINK AFTER 10 SECONDS
+          setTimeout(() => {
+            window.open(youtubeLink, "_blank");
+          }, 10000);
+        }
+      }, 35);
+    }
+
+    // CREATE FALLING HEARTS
+    function createHearts() {
+      const heartRain = document.getElementById("heartRain");
+
+      setInterval(() => {
+        const heart = document.createElement("div");
+        heart.classList.add("heart");
+        heart.innerHTML = "❤";
+
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.fontSize = Math.random() * 20 + 12 + "px";
+        heart.style.animationDuration = Math.random() * 3 + 4 + "s";
+
+        heartRain.appendChild(heart);
+
+        setTimeout(() => {
+          heart.remove();
+        }, 8000);
+      }, 180);
+    }
+
+    createHearts();
+
+    // PRESS ENTER TO SUBMIT
+    document.getElementById("passwordInput").addEventListener("keypress", function(event) {
+      if (event.key === "Enter") {
+        checkPassword();
+      }
+    });
+  </script>
+
+</body>
+</html>
